@@ -29,6 +29,8 @@ test('Sala real: siete personas, límite de cupos, inicio, pausa y reconexión',
   const board=waitMessage(host,m=>m.type==='state'&&m.room.status==='retro');host.send(JSON.stringify({type:'open-retro'}));const shared=(await board).room;assert.ok(shared.retro.id);assert.equal(shared.retro.phase,'write');
   const timerState=waitMessage(clients[2],m=>m.type==='state'&&m.room.retro?.round?.mode==='running');host.send(JSON.stringify({type:'retro-timer',command:'start'}));const timed=await timerState;assert.ok(timed.room.retro.round.endsAt>Date.now());assert.ok(timed.serverNow);
   const guest=clients[2],added=waitMessage(host,m=>m.type==='state'&&m.room.retro?.cards.length===1);guest.send(JSON.stringify({type:'retro-add',column:'good',text:'Nos ayudamos para cruzar.'}));const written=(await added).room;assert.equal(written.retro.cards[0].text,'Nos ayudamos para cruzar.');
+  const writingVote=waitMessage(host,m=>m.type==='state'&&m.room.retro?.phase==='write'&&m.room.retro.cards[0]?.voters.length===1);guest.send(JSON.stringify({type:'retro-vote',id:written.retro.cards[0].id}));await writingVote;
+  const writingUnvote=waitMessage(host,m=>m.type==='state'&&m.room.retro?.phase==='write'&&m.room.retro.cards[0]?.voters.length===0);guest.send(JSON.stringify({type:'retro-vote',id:written.retro.cards[0].id}));await writingUnvote;
   const voting=waitMessage(guest,m=>m.type==='state'&&m.room.retro?.phase==='vote');host.send(JSON.stringify({type:'retro-phase',phase:'vote'}));await voting;
   const voted=waitMessage(host,m=>m.type==='state'&&m.room.retro?.cards[0]?.voters.length===1);guest.send(JSON.stringify({type:'retro-vote',id:written.retro.cards[0].id}));await voted;
   await waitMessage(host,m=>m.type==='state'&&m.room.retro?.saveStatus==='saved');

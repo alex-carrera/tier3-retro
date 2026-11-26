@@ -46,7 +46,6 @@ export function applyRetroAction(room,actor,msg,idFactory=()=>crypto.randomUUID(
     }else{
       const card=board.cards.find(c=>c.id===msg.id);if(!card)throw new Error('La tarjeta ya no existe.');
       if(msg.type==='retro-vote'){
-        if(!['vote','action'].includes(board.phase))throw new Error('La votación se habilita en la etapa Votar.');
         const voted=card.voters.includes(actor.id);
         if(voted)card.voters=card.voters.filter(id=>id!==actor.id);
         else {if(board.cards.filter(c=>c.voters.includes(actor.id)).length>=3)throw new Error('Tienes tres votos. Quita uno para elegir otra tarjeta.');card.voters.push(actor.id);}

@@ -46,7 +46,7 @@ export function mountRetro(root,{getState,getNow=()=>Date.now(),dispatch,notify,
     root.querySelector('[data-action="title"]').hidden=!host;
     $('#retro-people').innerHTML=s.players.filter(p=>p.connected).map(p=>`<span><i style="background:${p.color}"></i>${esc(p.name)}${p.id===s.selfId?' · tú':''}${p.id===s.hostId?' ♔':''}</span>`).join('');
     $('#retro-votes').textContent=`${Math.max(0,3-mine)} de 3 votos disponibles`;
-    const messages={write:'Una idea por tarjeta. Primero escribimos; después escuchamos y votamos.',vote:'Cada persona tiene tres votos. Puedes retirar un voto para cambiar de idea.',action:'Conviertan las ideas en acciones concretas, con una persona responsable.',closed:'Retro cerrada. Pueden consultar el historial o descargar las notas. Quien facilita puede reabrirla.'};
+    const messages={write:'Una idea por tarjeta. Puedes votar mientras escriben y conversan en cada punto. Tienes tres votos y puedes retirarlos para cambiar de idea.',vote:'Cada persona tiene tres votos. Puedes retirar un voto para cambiar de idea.',action:'Conviertan las ideas en acciones concretas, con una persona responsable.',closed:'Retro cerrada. Pueden consultar el historial o descargar las notas. Quien facilita puede reabrirla.'};
     $('#retro-session-note').textContent=(b.persistence==='demo'?'Esta es una demo local: sus notas no se guardan en el historial. ':'')+messages[b.phase];
     guided.update();
     for(const col of RETRO_COLUMNS){
@@ -64,7 +64,7 @@ export function mountRetro(root,{getState,getNow=()=>Date.now(),dispatch,notify,
       const visible=cards.filter(c=>(c.text+' '+c.authorName+' '+c.assignee).toLocaleLowerCase('es').includes(filter));
       if(b.phase!=='write')visible.sort((a,b)=>b.voters.length-a.voters.length);
       $(`#cards-${col.id}`).innerHTML=visible.map(c=>{
-        const edit=(c.authorId===s.selfId||host)&&b.phase!=='closed',voted=c.voters.includes(s.selfId),canVote=['vote','action'].includes(b.phase);
+        const edit=(c.authorId===s.selfId||host)&&b.phase!=='closed',voted=c.voters.includes(s.selfId),canVote=b.phase!=='closed';
         return `<article class="retro-note ${c.done?'done':''}"><div class="note-text">${esc(c.text)}</div>${c.assignee?`<div class="note-assignee">↳ ${esc(c.assignee)}</div>`:''}<div class="note-author">${esc(c.authorName)}</div><div class="note-actions"><button data-action="vote" data-id="${esc(c.id)}" class="note-vote ${voted?'voted':''}" ${canVote?'':'disabled'} aria-pressed="${voted}" aria-label="${voted?'Retirar voto':'Votar tarjeta'}">♥ ${c.voters.length}</button><span>${c.column==='action'?`<button data-action="done" data-id="${esc(c.id)}" ${edit?'':'disabled'} aria-label="${c.done?'Marcar pendiente':'Marcar acción completada'}">${c.done?'✓ Hecha':'○ Pendiente'}</button>`:''}${edit?`<button data-action="edit" data-id="${esc(c.id)}">Editar ↗</button>`:''}</span></div></article>`;
       }).join('')||`<div class="retro-empty">${filter?'Sin coincidencias.':'La primera idea puede ser la tuya.'}</div>`;
     }

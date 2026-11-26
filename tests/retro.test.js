@@ -12,12 +12,20 @@ test('La retro conserva autores, protege edición y evita sobrescribir una versi
   assert.throws(()=>applyRetroAction(r,a,{type:'retro-edit',id:card.id,version:1,text:'Versión vieja',column:'good'}),/cambió/);
   assert.equal(card.authorName,'Ana');assert.equal(card.version,2);
 });
-test('Cada persona tiene tres votos y puede retirarlos para cambiar de idea',()=>{
+test('Se puede votar desde Escribir y cambiar votos en cada etapa sin superar tres por persona',()=>{
   const r=fixture(),a=r.players[0];for(let i=0;i<4;i++)applyRetroAction(r,a,{type:'retro-add',column:'improve',text:'Idea '+i});
-  assert.throws(()=>applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[0].id}),/votación/);
-  applyRetroAction(r,a,{type:'retro-phase',phase:'vote'});for(const c of r.retro.cards.slice(0,3))applyRetroAction(r,a,{type:'retro-vote',id:c.id});
+  for(const c of r.retro.cards.slice(0,3))applyRetroAction(r,a,{type:'retro-vote',id:c.id});
   assert.throws(()=>applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id}),/tres votos/);
   applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[0].id});applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id});assert.equal(r.retro.cards[3].voters.length,1);
+  for(const phase of ['vote','action']){
+    applyRetroAction(r,a,{type:'retro-phase',phase});
+    applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id});assert.equal(r.retro.cards[3].voters.length,0);
+    applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id});assert.equal(r.retro.cards[3].voters.length,1);
+    assert.throws(()=>applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[0].id}),/tres votos/);
+  }
+  applyRetroAction(r,r.players[1],{type:'retro-vote',id:r.retro.cards[3].id});assert.equal(r.retro.cards[3].voters.length,2);
+  applyRetroAction(r,a,{type:'retro-phase',phase:'closed'});
+  assert.throws(()=>applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id}),/cerrada/);
 });
 test('Cerrar congela el tablero y exportar incluye responsables y acciones',()=>{
   const r=fixture(),a=r.players[0];applyRetroAction(r,a,{type:'retro-add',column:'action',text:'Revisar la guardia.'});const c=r.retro.cards[0];
