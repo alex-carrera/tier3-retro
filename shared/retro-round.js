@@ -50,6 +50,6 @@ export function changeRetroRound(board,command,now=Date.now()){
   }else if(command==='next'){
     if(round.mode!=='discuss')throw new Error('Primero terminen de escribir y discutan este punto.');
     if(round.column<2){round.column++;round.mode='ready';round.remainingMs=ROUND_MS;round.endsAt=null;}
-    else {round.mode='complete';round.endsAt=null;round.remainingMs=0;board.phase='vote';}
+    else {round.mode='complete';round.endsAt=null;round.remainingMs=0;board.phase='action';}
   }else throw new Error('Control del cronómetro inválido.');
 }

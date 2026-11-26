@@ -5,8 +5,8 @@ export const RETRO_COLUMNS = [
   {id:'improve',title:'Podemos mejorar',icon:'↗',hint:'¿Qué nos frenó o hizo falta?',color:'coral'},
   {id:'action',title:'Próximos pasos',icon:'✳',hint:'Una acción concreta para la próxima vez.',color:'blue'},
 ];
-export const RETRO_PHASES = ['write','vote','action','closed'];
-export const PHASE_LABELS = {write:'Escribir',vote:'Votar',action:'Acordar acciones',closed:'Cerrada'};
+export const RETRO_PHASES = ['write','action','closed'];
+export const PHASE_LABELS = {write:'Escribir',action:'Acordar acciones',closed:'Cerrada'};
 
 export function openRetro(room,{id,key,persistence='cloud'}={}){
   if(room.retro){room.status='retro';return room.retro;}
@@ -38,7 +38,6 @@ export function applyRetroAction(room,actor,msg,idFactory=()=>crypto.randomUUID(
   }else{
     if(board.phase==='closed')throw new Error('La retro está cerrada. Quien facilita puede volver a abrirla.');
     if(msg.type==='retro-add'){
-      if(!['write','action'].includes(board.phase))throw new Error('Ahora estamos votando. Guarda tu idea para la etapa de acciones.');
       if(!RETRO_COLUMNS.some(c=>c.id===msg.column)||!text(msg.text))throw new Error('Escribe una idea y elige una columna.');
       if(!canAddInRound(board,msg.column,now))throw new Error('Escribe en la columna activa mientras corre el cronómetro. Tu borrador se conserva.');
       if(board.cards.length>=200||board.cards.filter(c=>c.authorId===actor.id).length>=50)throw new Error('Este tablero alcanzó el límite de tarjetas. Exporta las notas antes de continuar.');

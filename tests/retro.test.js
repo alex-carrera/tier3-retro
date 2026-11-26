@@ -17,12 +17,11 @@ test('Se puede votar desde Escribir y cambiar votos en cada etapa sin superar tr
   for(const c of r.retro.cards.slice(0,3))applyRetroAction(r,a,{type:'retro-vote',id:c.id});
   assert.throws(()=>applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id}),/tres votos/);
   applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[0].id});applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id});assert.equal(r.retro.cards[3].voters.length,1);
-  for(const phase of ['vote','action']){
-    applyRetroAction(r,a,{type:'retro-phase',phase});
-    applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id});assert.equal(r.retro.cards[3].voters.length,0);
-    applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id});assert.equal(r.retro.cards[3].voters.length,1);
-    assert.throws(()=>applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[0].id}),/tres votos/);
-  }
+  assert.throws(()=>applyRetroAction(r,a,{type:'retro-phase',phase:'vote'}),/inválida/);
+  applyRetroAction(r,a,{type:'retro-phase',phase:'action'});
+  applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id});assert.equal(r.retro.cards[3].voters.length,0);
+  applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id});assert.equal(r.retro.cards[3].voters.length,1);
+  assert.throws(()=>applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[0].id}),/tres votos/);
   applyRetroAction(r,r.players[1],{type:'retro-vote',id:r.retro.cards[3].id});assert.equal(r.retro.cards[3].voters.length,2);
   applyRetroAction(r,a,{type:'retro-phase',phase:'closed'});
   assert.throws(()=>applyRetroAction(r,a,{type:'retro-vote',id:r.retro.cards[3].id}),/cerrada/);

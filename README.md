@@ -42,8 +42,8 @@ Las salas de juego viven en memoria: se pausan ante una desconexión y permiten 
 
 Tres columnas: **Lo que funcionó**, **Podemos mejorar** y **Próximos pasos**. Cada participante escribe tarjetas y edita las suyas; quien facilita puede ordenar y editar las del equipo.
 
-- Etapas: Escribir → Votar → Acordar acciones → Cerrada. Quien facilita puede reabrirla.
-- Tres votos por persona; se pueden retirar para cambiar de idea.
+- Etapas: Escribir → Acordar acciones → Cerrada. Quien facilita puede reabrirla.
+- Se vota mientras se escribe y conversa en cada punto, sin una etapa de votación separada. Tres votos por persona; se pueden retirar para cambiar de idea.
 - Acciones con responsable y estado pendiente/hecha.
 - Búsqueda, título editable y descarga de notas en Markdown.
 - Tres pistas relajantes incluidas en la web, una por columna: **Dream Culture**, **Meditation Impromptu 01** y **Easy Lemon**, de Kevin MacLeod, bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los créditos y las fuentes están en el tablero y en `public/audio/CREDITS.md`. No se abre Spotify ni se requiere una cuenta de música.
@@ -56,7 +56,7 @@ Tres columnas: **Lo que funcionó**, **Podemos mejorar** y **Próximos pasos**. 
 2. Cada participante toca **Activar música** una vez en su dispositivo. Puede ajustar su volumen o silenciarse sin afectar al equipo.
 3. Al llegar a **00:00**, se bloquean las tarjetas nuevas y se detiene el audio automáticamente. Los borradores se conservan. Es momento de discutir las ideas, sin límite de tiempo.
 4. Quien facilita pulsa **Siguiente punto** y después **Empezar 5 minutos** para **Podemos mejorar**. Repitan para **Próximos pasos**.
-5. Tras discutir el tercer punto, **Pasar a votación** abre los tres votos por persona; luego pueden acordar responsables y cerrar la retro.
+5. Tras discutir el tercer punto, **Acordar acciones** permite acordar responsables y cerrar la retro. Los votos se dan durante la escritura y discusión de los puntos.
 
 Se puede **Pausar** y reanudar con el tiempo restante, pasar a discutir antes del límite o dar **Otros 5 minutos** a la misma columna. El avance entre puntos siempre es manual. El servidor controla el plazo compartido y rechaza tarjetas tardías o de otra columna. Si alguien entra tarde o reconecta, se incorpora al mismo bloque y al punto correspondiente de la pista. La música se detiene al perder la conexión y al salir del tablero. El reloj continúa si alguien se desconecta.
 

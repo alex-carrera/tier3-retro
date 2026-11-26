@@ -27,9 +27,9 @@ export function mountRetroSession(root,{getState,getNow,dispatch,onChange}){
   function update(){
     const b=getState().retro,r=b.round||newRound(false),host=getState().hostId===getState().selfId,left=remainingRoundMs(r,getNow());
     const mode=r.mode==='running'&&left<=0?'discuss':r.mode;
-    const messages={ready:'Inicien cinco minutos para escribir. Al terminar, la música se detiene y conversan.',running:'Escriban en la columna resaltada. Los demás puntos tendrán su propio turno.',paused:'Cronómetro y música en pausa. Los borradores se conservan.',discuss:'Tiempo de conversar. Revisen las tarjetas sin música y avancen cuando el equipo esté listo.',complete:'Ya recorrieron los tres puntos. Ahora pueden votar y acordar acciones.'};
+    const messages={ready:'Inicien cinco minutos para escribir. Al terminar, la música se detiene y conversan.',running:'Escriban y voten en la columna resaltada. Los demás puntos tendrán su propio turno.',paused:'Cronómetro y música en pausa. Los borradores se conservan.',discuss:'Tiempo de conversar. Revisen las tarjetas sin música y avancen cuando el equipo esté listo.',complete:'Ya recorrieron los tres puntos. Ahora pueden acordar acciones.'};
     text('#round-title',b.phase==='write'?`Punto ${r.column+1} de 3 · ${RETRO_COLUMNS[r.column].title}`:'Escritura terminada · sigamos conversando');
-    text('#round-status',!connected?'Reconectando con el equipo. El reloj compartido sigue en el servidor.':b.phase!=='write'?'La música está detenida. Pueden votar, revisar ideas y acordar responsables.':!r.enabled?'Pueden escribir libremente o iniciar el recorrido de cinco minutos por punto.':messages[mode]);
+    text('#round-status',!connected?'Reconectando con el equipo. El reloj compartido sigue en el servidor.':b.phase!=='write'?'La música está detenida. Pueden revisar ideas y acordar responsables.':!r.enabled?'Pueden escribir y votar libremente o iniciar el recorrido de cinco minutos por punto.':messages[mode]);
     const seconds=b.phase==='write'?Math.ceil(left/1000):0;text('#round-clock',String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'));
     root.dataset.mode=b.phase==='write'?mode:'complete';
     root.querySelectorAll('[data-round-step]').forEach(el=>{const i=Number(el.dataset.roundStep);el.classList.toggle('current',b.phase==='write'&&i===r.column);el.classList.toggle('past',b.phase!=='write'||i<r.column);if(b.phase==='write'&&i===r.column)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});
@@ -40,7 +40,7 @@ export function mountRetroSession(root,{getState,getNow,dispatch,onChange}){
         if(['ready','paused','discuss'].includes(mode))html+=`<button class="primary" data-round-command="start" ${connected?'':'disabled'}>${mode==='paused'?'Reanudar':mode==='discuss'?'Otros 5 minutos':'Empezar 5 minutos'} →</button>`;
         if(mode==='running')html+=`<button class="secondary" data-round-command="pause" ${connected?'':'disabled'}>Ⅱ Pausar</button>`;
         if(['running','paused'].includes(mode))html+=`<button class="ghost" data-round-command="discuss" ${connected?'':'disabled'}>Pasar a discutir</button>`;
-        if(mode==='discuss')html+=`<button class="secondary" data-round-command="next" ${connected?'':'disabled'}>${r.column===2?'Pasar a votación':'Siguiente punto'} →</button>`;
+        if(mode==='discuss')html+=`<button class="secondary" data-round-command="next" ${connected?'':'disabled'}>${r.column===2?'Acordar acciones':'Siguiente punto'} →</button>`;
       }else if(b.phase==='write')html='<span>Quien facilita controla los bloques del equipo.</span>';
       $('#round-controls').innerHTML=html;
     }

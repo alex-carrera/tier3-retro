@@ -18,15 +18,38 @@ test('Cada columna tiene cinco minutos y luego una discusión sin avance automá
     assert.equal(canAddInRound(r.retro,column,now+1),true);
     assert.equal(canAddInRound(r.retro,['improve','action','good'][index],now+1),false);
     action(r,{type:'retro-add',column,text:'Una idea para '+column},now+100);
+    const card=r.retro.cards.at(-1);
+    action(r,{type:'retro-vote',id:card.id},now+200);
+    assert.deepEqual(card.voters,['host']);
     assert.equal(tickRetroRound(r.retro,now+ROUND_MS-1),false);
     assert.equal(tickRetroRound(r.retro,now+ROUND_MS),true);
     assert.equal(r.retro.round.mode,'discuss');assert.equal(r.retro.round.column,index);
     assert.equal(canAddInRound(r.retro,column,now+ROUND_MS),false);
     assert.equal(tickRetroRound(r.retro,now+ROUND_MS+1),false);
+    action(r,{type:'retro-vote',id:card.id},now+ROUND_MS+1000);
+    assert.equal(card.voters.length,0);
+    action(r,{type:'retro-vote',id:card.id},now+ROUND_MS+2000);
     action(r,{type:'retro-timer',command:'next'},now+ROUND_MS+60_000);
-    assert.equal(r.retro.phase,index===2?'vote':'write');
+    assert.equal(r.retro.phase,index===2?'action':'write');
   }
   assert.equal(r.retro.cards.length,3);assert.equal(r.retro.round.mode,'complete');
+});
+
+test('Una retro antigua en votación se abre en acciones y conserva notas y votos',async()=>{
+  const previous=process.env.RETRO_STORE;process.env.RETRO_STORE='memory';
+  try{
+    const r=fixture(),now=1_800_000_000_000;
+    action(r,{type:'retro-timer',command:'start'},now);
+    action(r,{type:'retro-add',column:'good',text:'Idea guardada'},now+100);
+    action(r,{type:'retro-vote',id:r.retro.cards[0].id},now+200);
+    action(r,{type:'retro-phase',phase:'action'},now+300);
+    r.retro.phase='vote'; // Snapshot written by the previous release.
+    await saveArchive(r);
+    const restored=await loadArchive(r.retro.id,r.retro.key);
+    assert.equal(restored.retro.phase,'action');
+    assert.equal(restored.retro.cards[0].text,'Idea guardada');
+    assert.deepEqual(restored.retro.cards[0].voters,['host']);
+  }finally{if(previous===undefined)delete process.env.RETRO_STORE;else process.env.RETRO_STORE=previous;}
 });
 
 test('Pausar conserva el tiempo y reanudar no regala cinco minutos nuevos',()=>{
